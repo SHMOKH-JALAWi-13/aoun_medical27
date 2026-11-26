@@ -95,7 +95,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     _loadRequests();
   }
 
-  // تحميل الطلبات المحفوظة عند فتح التطبيق
   Future<void> _loadRequests() async {
     final saved = await RequestsStorage.load();
     if (!mounted) return;
@@ -105,12 +104,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     });
   }
 
-  // حفظ الطلبات بعد أي تغيير
   void _persist() {
     RequestsStorage.save(_requests);
   }
 
   void _addRequest(HelpRequest request) {
+    request.ownerId = widget.user.id; // تسجيل الطلب باسم صاحبه
     setState(() {
       _requests.insert(0, request);
     });
@@ -122,6 +121,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     if (index != -1) {
       setState(() {
         _requests[index].status = 'تم القبول';
+        _requests[index].acceptedBy = widget.user.name; // اسم المتطوعة
       });
       _persist();
     }
@@ -138,11 +138,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget build(BuildContext context) {
     final isVolunteer = widget.user.isVolunteer;
 
-    // شاشة «طلبات المتطوع» تظهر للمتطوع فقط
+    // «طلباتي» تعرض طلبات المستخدمة الحالية فقط
+    final myRequests =
+        _requests.where((r) => r.ownerId == widget.user.id).toList();
+
     final pages = <Widget>[
       HomeScreen(onRequestCreated: _addRequest),
       MyRequestsScreen(
-        requests: _requests,
+        requests: myRequests,
         onDeleteRequest: _deleteRequestById,
       ),
       if (isVolunteer)
