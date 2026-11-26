@@ -6,6 +6,8 @@ class HelpRequest {
   final String location;
   final String details;
   String status;
+  String ownerId; // معرّف صاحب الطلب
+  String acceptedBy; // اسم المتطوعة اللي قبلت الطلب
 
   HelpRequest({
     required this.id,
@@ -15,7 +17,10 @@ class HelpRequest {
     required this.location,
     required this.details,
     this.status = 'قيد الانتظار',
+    this.ownerId = '',
+    this.acceptedBy = '',
   });
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'serviceTitle': serviceTitle,
@@ -24,6 +29,8 @@ class HelpRequest {
         'location': location,
         'details': details,
         'status': status,
+        'ownerId': ownerId,
+        'acceptedBy': acceptedBy,
       };
 
   factory HelpRequest.fromJson(Map<String, dynamic> j) => HelpRequest(
@@ -34,5 +41,7 @@ class HelpRequest {
         location: j['location'] as String,
         details: j['details'] as String,
         status: j['status'] as String,
+        ownerId: (j['ownerId'] as String?) ?? '',
+        acceptedBy: (j['acceptedBy'] as String?) ?? '',
       );
 }
